@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AyiKad • Commander</title>
+<style>
+  body{font-family:Poppins,system-ui,sans-serif;background:#f7f6ff;margin:0;padding:20px;color:#333}
+  h1{text-align:center;color:#6c63ff}
+  form{max-width:520px;margin:18px auto;background:#fff;border-radius:16px;padding:18px;box-shadow:0 8px 24px rgba(108,99,255,.12)}
+  label{display:block;margin-top:12px;font-weight:600}
+  input,select{width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;margin-top:6px}
+  .btn{width:100%;margin-top:16px;padding:12px;border:none;border-radius:30px;background:#6c63ff;color:#fff;font-weight:700;cursor:pointer}
+  .msg{margin-top:10px;text-align:center}
+  .err{color:#c0392b}.ok{color:#1b8c4a}
+</style>
+</head>
+<body>
+<h1>Confirmer la commande</h1>
+
+<form id="form">
+  <label>Nom complet</label>
+  <input id="nom" required>
+  <label>Téléphone</label>
+  <input id="tel" required>
+  <label>Adresse</label>
+  <input id="adr" required>
+  <label>Zone</label>
+  <select id="zone" required>
+    <option>Delmas (Délimart)</option>
+    <option>Pétion-Ville (Supermax)</option>
+    <option>Route de Frères (Benimart)</option>
+  </select>
+  <button class="btn">Payer avec MonCash</button>
+  <div id="msg" class="msg"></div>
+</form>
+
+<script>
+const CTX = "/AyiKad"; // adapte si besoin
+function getCart(){ return JSON.parse(localStorage.getItem('cart')||'[]'); }
+
+document.getElementById('form').onsubmit = async (e)=>{
+  e.preventDefault();
+  const items = getCart().map(x=>({panierId:x.id, qte:x.qte}));
+  if(items.length===0){ document.getElementById('msg').innerHTML='<p class="err">Votre panier est vide.</p>'; return; }
+
+  const payload = {
+    clientNom: nom.value.trim(),
+    clientTel: tel.value.trim(),
+    adresse:   adr.value.trim(),
+    zone:      zone.value,
+    items
+  };
+
+  try{
+    const res = await fetch(${CTX}/api/orders, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if(!res.ok) throw new Error(data.error || 'Erreur serveur');
+
+    // Redirection vers MonCash
+    localStorage.removeItem('cart');
+    window.location.href = data.paymentUrl; // MonCash Redirect
+  }catch(err){
+    document.getElementById('msg').innerHTML = <p class="err">${err.message}</p>;
+  }
+};
+</script>
+</body>
+</html>

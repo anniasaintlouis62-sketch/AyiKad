@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AyiKad • Nos Paniers</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  /* --- BASE --- */
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    font-family:'Poppins',sans-serif;
+    background:linear-gradient(135deg,#f8f6ff,#fdfbff);
+    color:#333;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+  }
+
+  /* --- HEADER --- */
+  header{
+    background:linear-gradient(135deg,#6c63ff,#b176ff);
+    color:#fff;
+    text-align:center;
+    padding:40px 20px 30px;
+  }
+  header h1{
+    font-family:'Playfair Display',serif;
+    font-size:clamp(2rem,5vw,3.2rem);
+    letter-spacing:2px;
+    margin-bottom:10px;
+  }
+  header p{
+    font-size:1.1rem;
+    opacity:0.9;
+  }
+
+  /* --- CONTAINER --- */
+  .wrap{
+    flex:1;
+    max-width:1000px;
+    margin:40px auto;
+    padding:0 20px;
+  }
+
+  /* --- CARDS --- */
+  .card{
+    display:flex;
+    align-items:center;
+    gap:20px;
+    background:#fff;
+    border-radius:20px;
+    box-shadow:0 8px 20px rgba(108,99,255,0.1);
+    margin-bottom:25px;
+    overflow:hidden;
+    transition:transform .3s ease, box-shadow .3s ease;
+  }
+  .card:hover{
+    transform:translateY(-4px);
+    box-shadow:0 12px 28px rgba(108,99,255,0.25);
+  }
+  .card img{
+    width:25%;
+    height:220px;
+    object-fit:cover;
+  }
+  .info{
+    flex:1;
+    padding:20px;
+  }
+  .info h2{
+    font-family:'Playfair Display',serif;
+    color:#6c63ff;
+    margin-bottom:10px;
+  }
+  .info p{
+    margin-bottom:10px;
+    line-height:1.5;
+    font-size:0.95rem;
+  }
+  .price{
+    font-weight:700;
+    color:#b176ff;
+    font-size:1.1rem;
+  }
+
+  /* --- BUTTON --- */
+  .btn{
+    display:inline-block;
+    margin-top:10px;
+    padding:10px 20px;
+    border-radius:30px;
+    background:#6c63ff;
+    color:white;
+    text-decoration:none;
+    font-weight:600;
+    transition:background .3s;
+  }
+  .btn:hover{
+    background:#8c79ff;
+  }
+
+  /* --- FOOTER --- */
+  footer{
+    text-align:center;
+    padding:20px;
+    color:#555;
+    font-size:0.9rem;
+  }
+
+  /* --- RESPONSIVE --- */
+  @media(max-width:768px){
+    .card{flex-direction:column;}
+    .card img{width:100%;height:200px;}
+    .info{text-align:center;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Nos Paniers Cadeaux</h1>
+  <p>Des idées cadeaux raffinées pour hommes et femmes 💝</p>
+</header>
+
+<div class="wrap" id="listePaniers">
+  <!-- Les paniers s’afficheront ici -->
+</div>
+
+<footer>
+  <a href="index.html" style="color:#6c63ff;text-decoration:none;font-weight:600;">← Retour à l'accueil</a>
+</footer>
+
+<script>
+const paniers = [
+  {
+    id:1,
+    nom:"Box Élégance Homme",
+    description:"Un coffret élégant pour lui :Bouteille de Whisky, des fruits sec variés et une boite cadeau noire ornée d'un ruban doré présenté dans un style sobre et raffiné.",
+    prix:1800,
+    image:"ima/panier3.jpg"
+  },
+  {
+    id:2,
+    nom:"Coffret Elegance Rose",
+    description:"Un coffret cadeau féminin élégant comprenant un sac à main, une bouteille rose , une petite horloge, un ventilateur portable, un set de manucure, un portefeuille et une creme pour les mains, le tout joliment présenté dans une boite coloré.",
+    prix:2200,
+    image:"ima/panier11.jpg"
+  },
+  {
+    id:3,
+    nom:"Coffret prestige Homme",
+    description:" Un coffret raffiné composé d'une chemise noire, d'un parfum et d'une montre élégante,présenté dans une boite noire chic.",
+    prix:2100,
+    image:"ima/panier20.jpg"
+  },
+  {
+    id:4,
+    nom:"Coffret Gentleman",
+    description:"Un élégant coffret masculin comprenant une montre, un portefeuille personnalisé, une ceinture, des lunette de soleil, un stylo et un parfum, parfait pour un homme stylé et raffiné.",
+    prix:1900,
+    image:"ima/panier8.jpg"
+  },
+  {
+    id:5,
+    nom:"Coffret douceur d'amour",
+    description:"Un adorable ourson en peluche tenant un bouquet de roses rouges et un ballon en forme de cœur, symbole parfait d’affection et de tendresse pour exprimer l’amour avec douceur.",
+    prix:2700,
+    image:"ima/panier14.jpg"
+  }
+];
+
+const container=document.getElementById('listePaniers');
+paniers.forEach(p=>{
+  container.innerHTML+=`
+  <div class="card">
+    <img src="${p.image}" alt="${p.nom}">
+    <div class="info">
+      <h2>${p.nom}</h2>
+      <p>${p.description}</p>
+      <p class="price">${p.prix} GDES</p>
+      <a href="#" class="btn" onclick="ajouter(${p.id})">Ajouter au panier</a>
+    </div>
+  </div>`;
+});
+
+function ajouter(id){
+  let cart=JSON.parse(localStorage.getItem('cart')||'[]');
+  const found=cart.find(i=>i.id===id);
+  if(found) found.qte+=1; else cart.push({id,qte:1});
+  localStorage.setItem('cart',JSON.stringify(cart));
+  alert("Ajouté au panier !");
+}
+</script>
+</body>
+</html>

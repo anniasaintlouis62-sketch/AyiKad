@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Context path="/AyiKad">
+  <Resource auth="Container" driverClassName="com.mysql.cj.jdbc.Driver" maxIdle="10" maxTotal="30" maxWaitMillis="10000" name="jdbc/ayikadDB" password="lylyanna" type="javax.sql.DataSource" url="jdbc:mysql://localhost:3306/ayikad?useSSL=false&amp;serverTimezone=UTC" username="root"/>
+</Context>

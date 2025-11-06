@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AyiKad • Paniers Cadeaux</title>
+<style>
+  /* --- RESET DE BASE --- */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    height: 100vh;
+    background-image: url("ima/panier2.jpg"); /* 👉 change cette image */
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    font-family: 'Poppins', sans-serif;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    animation: zoomIn 20s ease-in-out infinite alternate;
+  }
+
+  @keyframes zoomIn {
+    from { background-size: 100%; }
+    to { background-size: 110%; }
+  }
+
+  /* --- NAVIGATION --- */
+  nav {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    padding: 20px;
+    background: rgba(0,0,0,0.3);
+    backdrop-filter: blur(5px);
+    font-weight: 500;
+    flex-wrap: wrap;
+  }
+  nav a {
+    color: #eee;
+    text-decoration: none;
+    transition: 0.3s;
+  }
+  nav a:hover { color: #ffb6c1; }
+
+  /* --- SECTION CENTRALE --- */
+  .hero {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0 20px;
+    background: rgba(0,0,0,0.45);
+    backdrop-filter: blur(2px);
+  }
+
+  .hero h2 {
+    font-family: 'Georgia', serif;
+    font-style: italic;
+    font-weight: 300;
+    letter-spacing: 3px;
+    color: #eee;
+    font-size: 1.4rem;
+    margin-bottom: 10px;
+  }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 8vw, 6rem);
+    letter-spacing: 8px;
+    color: #fff;
+    text-transform: uppercase;
+    margin-bottom: 30px;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.6);
+  }
+
+  /* --- BOUTONS --- */
+  .buttons {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .btn {
+    padding: 12px 28px;
+    border-radius: 30px;
+    font-size: 1rem;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .btn.primary {
+    background-color: #ff6584;
+    color: #fff;
+  }
+
+  .btn.primary:hover {
+    background-color: #ff8ca3;
+  }
+
+  .btn.secondary {
+    background-color: transparent;
+    border: 2px solid #fff;
+    color: #fff;
+  }
+
+  .btn.secondary:hover {
+    background-color: #fff;
+    color: #222;
+  }
+
+  footer {
+    text-align: center;
+    padding: 15px;
+    font-size: 0.9rem;
+    background: rgba(0,0,0,0.3);
+  }
+
+  /* --- RESPONSIVE --- */
+  @media (max-width: 600px) {
+    nav {
+      gap: 20px;
+      padding: 15px 10px;
+      font-size: 0.9rem;
+    }
+    .hero h2 { font-size: 1rem; }
+    .hero h1 { font-size: 2.5rem; letter-spacing: 3px; }
+    .btn { padding: 10px 22px; font-size: 0.9rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Menu de navigation -->
+<nav>
+  <a href="#">Accueil</a>
+  <a href="catalog.html">Paniers</a>
+  <a href="cart.html">Mon panier</a>
+  <a href="checkout.html">Paiement</a>
+</nav>
+
+<!-- Section principale -->
+<section class="hero">
+  <h2>Pour chaque occasion spéciale</h2>
+  <h1>AYIKADO</h1>
+
+  <div class="buttons">
+    <a href="catalog.html" class="btn primary">Choisir un panier</a>
+    <a href="checkout.html" class="btn secondary">Calculer la livraison</a>
+  </div>
+</section>
+
+<footer>
+  Livraison disponible à Delmas, Pétion-Ville et Route de Frères – 500 GDES
+</footer>
+
+</body>
+</html>

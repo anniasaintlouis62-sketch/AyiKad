@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AyiKad • Mon Panier</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root{--violet:#6c63ff;--violet-2:#8c79ff;--rose:#ff6584;--bg1:#f8f6ff;--bg2:#fdfbff;}
+  *{box-sizing:border-box}
+  body{
+    margin:0;font-family:'Poppins',sans-serif;background:linear-gradient(135deg,var(--bg1),var(--bg2));color:#333;padding:18px;
+  }
+  h1{margin:0 0 18px;text-align:center;color:var(--violet);font-family:'Playfair Display',serif}
+  .card{
+    max-width:1000px;margin:0 auto;background:#fff;border-radius:16px;
+    box-shadow:0 10px 28px rgba(108,99,255,.15);overflow:hidden
+  }
+  table{width:100%;border-collapse:collapse}
+  th,td{padding:14px;border-bottom:1px solid #eee;text-align:left;vertical-align:middle}
+  th{background:var(--violet);color:#fff;font-weight:600}
+  tfoot td{font-weight:700}
+  .qty{
+    display:inline-flex;align-items:center;gap:8px;background:#f4f3ff;border-radius:999px;padding:4px 8px;border:1px solid #e6e4ff;
+  }
+  .qty button{
+    width:28px;height:28px;border:none;border-radius:50%;background:var(--violet);color:#fff;cursor:pointer;font-weight:700
+  }
+  .qty button:hover{background:var(--violet-2)}
+  .qty input{
+    width:56px;text-align:center;border:none;background:transparent;font-weight:600
+  }
+  .row-actions{display:flex;gap:8px;flex-wrap:wrap}
+  .btn{
+    display:inline-block;padding:10px 18px;border-radius:28px;background:var(--violet);color:#fff;text-decoration:none;font-weight:600;border:none;cursor:pointer
+  }
+  .btn:hover{background:var(--violet-2)}
+  .btn.secondary{background:var(--rose)}
+  .btn.secondary:hover{background:#ff8ca3}
+  .btn.ghost{background:#fff;color:var(--violet);border:2px solid var(--violet)}
+  .empty{
+    text-align:center;padding:40px;color:#666
+  }
+  .footer-actions{display:flex;justify-content:space-between;gap:10px;padding:14px;background:#faf9ff}
+  .totals{padding:12px 14px}
+  .totals p{margin:6px 0}
+  .totals .grand{font-size:1.1rem;color:var(--rose);font-weight:700}
+  @media(max-width:720px){
+    th:nth-child(3), td:nth-child(3){display:none} /* masque la colonne Prix unitaire sur petit écran */
+    .footer-actions{flex-direction:column}
+  }
+</style>
+</head>
+<body>
+
+<h1>Mon panier 🧺</h1>
+
+<div class="card">
+  <table id="panierTable" aria-live="polite">
+    <thead>
+      <tr>
+        <th>Panier</th>
+        <th>Quantité</th>
+        <th>Prix (GDES)</th>
+        <th>Sous-total</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody id="tbody">
+      <!-- lignes dynamiques -->
+    </tbody>
+    <tfoot>
+      <tr><td colspan="3">Livraison (zones définies)</td><td id="livraison">500</td><td></td></tr>
+      <tr><td colspan="3">Total articles</td><td id="totalArticles">0</td><td></td></tr>
+      <tr><td colspan="3">Total à payer</td><td id="grandTotal" class="grand">0</td><td></td></tr>
+    </tfoot>
+  </table>
+
+  <div id="emptyState" class="empty" style="display:none">
+    Votre panier est vide. <br>
+    <a href="catalog.html" class="btn" style="margin-top:12px">Voir le catalogue</a>
+  </div>
+
+  <div class="footer-actions">
+    <div class="row-actions">
+      <a href="catalog.html" class="btn ghost">← Continuer mes achats</a>
+      <button class="btn" id="clearBtn" type="button">Vider le panier</button>
+    </div>
+    <a href="checkout.html" class="btn secondary">Passer au paiement 💳</a>
+  </div>
+</div>
+
+<script>
+/* --- Produits (même référentiel que catalog.html) --- */
+const produits = [
+  {id:1, nom:"Box Élégance Homme", prix:1800},
+  {id:2, nom:"Coffret Elegance Rose ", prix:2200},
+  {id:3, nom:"Coffret prestige homme", prix:2100},
+  {id:4, nom:"Coffret Gentleman", prix:1900},
+  {id:5, nom:"Coffret douceur d'amour", prix:2700}
+];
+const tbody = document.getElementById('tbody');
+const livraisonFixe = 500;
+
+function getCart(){ return JSON.parse(localStorage.getItem('cart')||'[]'); }
+function saveCart(c){ localStorage.setItem('cart', JSON.stringify(c)); }
+
+function format(n){ return Number(n).toFixed(0); }
+
+function render(){
+  const cart = getCart();
+  tbody.innerHTML = '';
+  let total = 0;
+
+  if(cart.length === 0){
+    document.getElementById('emptyState').style.display = 'block';
+    document.getElementById('totalArticles').textContent = '0';
+    document.getElementById('grandTotal').textContent = '0';
+    return;
+  } else {
+    document.getElementById('emptyState').style.display = 'none';
+  }
+
+  cart.forEach(item=>{
+    const p = produits.find(x=>x.id===item.id);
+    if(!p) return;
+    const sousTotal = p.prix * item.qte;
+    total += sousTotal;
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${p.nom}</td>
+      <td>
+        <div class="qty">
+          <button aria-label="Diminuer" onclick="decQty(${p.id})">−</button>
+          <input type="number" min="1" value="${item.qte}" onchange="setQty(${p.id}, this.value)">
+          <button aria-label="Augmenter" onclick="incQty(${p.id})">+</button>
+        </div>
+      </td>
+      <td>${format(p.prix)}</td>
+      <td>${format(sousTotal)}</td>
+      <td>
+        <button class="btn ghost" onclick="removeItem(${p.id})" title="Supprimer">Supprimer</button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  document.getElementById('totalArticles').textContent = format(total);
+  document.getElementById('grandTotal').textContent = format(total + livraisonFixe);
+}
+
+function incQty(id){
+  const cart = getCart();
+  const it = cart.find(i=>i.id===id);
+  if(!it) return;
+  it.qte += 1;
+  saveCart(cart); render();
+}
+function decQty(id){
+  const cart = getCart();
+  const it = cart.find(i=>i.id===id);
+  if(!it) return;
+  it.qte = Math.max(1, it.qte - 1);
+  saveCart(cart); render();
+}
+function setQty(id, val){
+  let q = parseInt(val,10);
+  if(isNaN(q) || q < 1) q = 1;
+  const cart = getCart();
+  const it = cart.find(i=>i.id===id);
+  if(!it) return;
+  it.qte = q;
+  saveCart(cart); render();
+}
+function removeItem(id){
+  let cart = getCart().filter(i=>i.id!==id);
+  saveCart(cart); render();
+}
+
+document.getElementById('clearBtn').onclick = ()=>{
+  if(confirm('Vider tout le panier ?')){ saveCart([]); render(); }
+};
+
+render();
+</script>
+
+</body>
+</html>

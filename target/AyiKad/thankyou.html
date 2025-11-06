@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AyiKad • Merci</title>
+<style>
+  body{font-family:Poppins,system-ui,sans-serif;background:#f7f6ff;margin:0;padding:20px;color:#333}
+  .card{max-width:600px;margin:40px auto;background:#fff;border-radius:16px;padding:24px;box-shadow:0 8px 24px rgba(108,99,255,.12);text-align:center}
+  h1{color:#6c63ff;margin-bottom:10px}
+  .ok{color:#1b8c4a}.err{color:#c0392b}
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Merci pour votre commande 🎉</h1>
+  <p id="status">Vérification du paiement en cours...</p>
+  <p><a href="index.html">Retour à l'accueil</a></p>
+</div>
+
+<script>
+const CTX = "/AyiKad";
+const params = new URLSearchParams(location.search);
+const orderId = params.get("orderId");
+
+(async()=>{
+  if(!orderId){ document.getElementById('status').innerHTML='<span class="err">orderId manquant.</span>'; return; }
+  try{
+    const res = await fetch(${CTX}/api/moncash/confirm?orderId=${encodeURIComponent(orderId)});
+    const data = await res.json();
+    if (data.ok){
+      document.getElementById('status').innerHTML = <span class="ok">Paiement confirmé ✅<br>Numéro de transaction : <b>${data.transactionId||'-'}</b></span>;
+    } else {
+      document.getElementById('status').innerHTML = <span class="err">Paiement non confirmé ❌</span>;
+    }
+  }catch(e){
+    document.getElementById('status').innerHTML = <span class="err">${e.message}</span>;
+  }
+})();
+</script>
+</body>
+</html>
